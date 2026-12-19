@@ -1,4 +1,4 @@
-"""Leave skills out of the context: `skills.exclude` in `config.json`, default `["~/.agents/skills"]`.
+"""Leave skills out of the context: `skills.exclude` in `config.json`, empty by default so installing hides nothing.
 
 An entry is a skill name or glob (`superwhisper`, `omarchy-*`) or a path or glob (`~/.agents/skills`,
 `~/.agents/skills/*`, `/path/to/skill`). A folder excludes everything under it. Set `"exclude": []` to keep all.
@@ -12,7 +12,7 @@ from pathlib import Path
 from core import config
 from core.extensions import Call, after
 
-DEFAULT = ["~/.agents/skills"]  # excluded when config.json has no `skills.exclude`
+DEFAULT = []  # nothing is excluded when config.json has no `skills.exclude`
 
 
 def patterns() -> list[str]:

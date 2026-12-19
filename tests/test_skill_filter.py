@@ -1,0 +1,94 @@
+import importlib.util
+import sys
+import types
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import a0lite
+
+A0LITE = Path(next(iter(a0lite.__path__)))
+if str(A0LITE) not in sys.path:
+    sys.path.insert(0, str(A0LITE))
+
+from core import config  # noqa: E402
+from core.extensions import Call, extensible  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("skill_filter", ROOT / "extensions" / "skill_filter.py")
+skill_filter = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(skill_filter)
+
+
+class SkillFilterTests(unittest.TestCase):
+    def setUp(self):
+        self.skills = {
+            "alpha": types.SimpleNamespace(path=Path("/tmp/skills/alpha/SKILL.md")),
+            "beta": types.SimpleNamespace(path=Path("/tmp/skills/beta/SKILL.md")),
+        }
+
+    def run_hook(self, settings=None, result=None, exception=None):
+        call = Call(
+            func=lambda: None,
+            args=(),
+            kwargs={},
+            result=self.skills if result is None else result,
+            exception=exception,
+        )
+        with mock.patch.object(config, "load", return_value=settings or {}):
+            skill_filter.exclude(call)
+        return call
+
+    def assert_unchanged(self, call, expected):
+        self.assertEqual(call.result, expected)
+        for name, skill in expected.items():
+            self.assertIs(call.result[name], skill)
+
+    def test_absent_exclude_leaves_skills_unchanged(self):
+        for settings in ({}, {"skills": {}}):
+            with self.subTest(settings=settings):
+                call = self.run_hook(settings)
+                self.assert_unchanged(call, self.skills)
+
+    def test_malformed_skills_section_leaves_skills_unchanged(self):
+        for settings in ({"skills": ["bad"]}, {"skills": "bad"}, {"skills": None}):
+            with self.subTest(settings=settings):
+                call = self.run_hook(settings)
+                self.assert_unchanged(call, self.skills)
+
+    def test_non_dict_discovery_result_is_untouched(self):
+        result = ["alpha", "beta"]
+        call = self.run_hook({"skills": {"exclude": ["alpha"]}}, result=result)
+        self.assertIs(call.result, result)
+
+    def test_exception_is_not_masked(self):
+        error = RuntimeError("discovery failed")
+        sentinel = object()
+        call = self.run_hook(result=sentinel, exception=error)
+        self.assertIs(call.result, sentinel)
+        self.assertIs(call.exception, error)
+
+        def failing():
+            raise error
+
+        failing.__module__ = "extensions.skills"
+        failing.__qualname__ = "discover"
+        wrapped = extensible(failing)
+        with self.assertRaisesRegex(RuntimeError, "discovery failed") as raised:
+            wrapped()
+        self.assertIs(raised.exception, error)
+
+    def test_plugin_metadata(self):
+        import json
+
+        meta = json.loads((ROOT / "plugin.json").read_text(encoding="utf-8"))
+        self.assertEqual(meta["name"], "skkdevcraft/a0lite_skill_filter")
+        self.assertTrue(meta["title"])
+        self.assertTrue(meta["description"])
+        self.assertEqual(meta["version"], "0.1.0")
+        self.assertEqual(meta["a0lite"], ">=0.16")
+        self.assertTrue((ROOT / "extensions" / "skill_filter.py").is_file())
+
+
+if __name__ == "__main__":
+    unittest.main()

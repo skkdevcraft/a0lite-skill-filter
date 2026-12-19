@@ -1,0 +1,7 @@
+{
+  "name": "skkdevcraft/a0lite_skill_filter",
+  "title": "Skill Filter",
+  "description": "Filter discovered skills with rules in skills.exclude",
+  "version": "0.1.0",
+  "a0lite": ">=0.16"
+}

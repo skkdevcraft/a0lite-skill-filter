@@ -4,12 +4,12 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The repository root is a valid A0 Lite plugin folder, with the extension wired through the existing `extensions.skills.discover` hook.
-- [ ] Plugin metadata declares the normalized name `skkdevcraft/a0lite_skill_filter`, a title, description, version `0.1.0`, and A0 Lite requirement `>=0.16`.
-- [ ] Installing in an isolated A0 Lite instance succeeds, and the plugin can be turned on and off through the plugin command without deleting files.
-- [ ] With `skills.exclude` absent, with a malformed/non-dict `skills` section, or with a non-dict discovery result, the discovered skills are left unchanged.
-- [ ] When skill discovery raises an exception, the hook leaves the result unchanged and does not mask the failure.
-- [ ] Unit tests cover the inert default, malformed configuration, non-dict result, and exception passthrough behavior using stdlib `unittest`.
-- [ ] No commit, push, or publish action is performed.
+- [x] The repository root is a valid A0 Lite plugin folder, with the extension wired through the existing `extensions.skills.discover` hook.
+- [x] Plugin metadata declares the normalized name `skkdevcraft/a0lite_skill_filter`, a title, description, version `0.1.0`, and A0 Lite requirement `>=0.16`.
+- [x] Installing in an isolated A0 Lite instance succeeds, and the plugin can be turned on and off through the plugin command without deleting files.
+- [x] With `skills.exclude` absent, with a malformed/non-dict `skills` section, or with a non-dict discovery result, the discovered skills are left unchanged.
+- [x] When skill discovery raises an exception, the hook leaves the result unchanged and does not mask the failure.
+- [x] Unit tests cover the inert default, malformed configuration, non-dict result, and exception passthrough behavior using stdlib `unittest`.
+- [x] No commit, push, or publish action is performed.
