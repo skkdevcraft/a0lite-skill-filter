@@ -21,7 +21,13 @@ Turn it on or off with:
 
 ## Configuration
 
-Add `skills.exclude` to `config.json`. The value may be a single string or a list of strings; blank entries are ignored.
+You can configure the exclusion list by asking the agent directly, for example:
+
+```
+please, add ~/.agent/skills to the exclusion list
+```
+
+Or edit `config.json` yourself. Add `skills.exclude` to `config.json`. The value may be a single string or a list of strings; blank entries are ignored.
 
 Exact skill names and name globs:
 
