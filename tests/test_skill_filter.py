@@ -78,6 +78,58 @@ class SkillFilterTests(unittest.TestCase):
             wrapped()
         self.assertIs(raised.exception, error)
 
+    def test_patterns_extraction(self):
+        cases = [
+            ("  alpha  ", ["alpha"]),
+            ([" alpha ", "", "   ", "beta*"], ["alpha", "beta*"]),
+            ([], []),
+            (None, []),
+            (42, []),
+            ({"alpha": True}, []),
+        ]
+        for value, expected in cases:
+            with self.subTest(value=value):
+                settings = {"skills": {"exclude": value}}
+                with mock.patch.object(config, "load", return_value=settings):
+                    self.assertEqual(skill_filter.patterns(), expected)
+
+        for settings in ({}, {"skills": {}}):
+            with self.subTest(settings=settings):
+                with mock.patch.object(config, "load", return_value=settings):
+                    self.assertEqual(skill_filter.patterns(), [])
+
+    def test_exact_name_excludes_only_that_folder_name(self):
+        skills = {
+            "alpha": types.SimpleNamespace(path=Path("/tmp/skills/alpha/SKILL.md")),
+            "alphabet": types.SimpleNamespace(path=Path("/tmp/skills/alphabet/SKILL.md")),
+            "beta": types.SimpleNamespace(path=Path("/tmp/skills/beta/SKILL.md")),
+        }
+        call = self.run_hook({"skills": {"exclude": "alpha"}}, result=skills)
+        self.assertEqual(set(call.result), {"alphabet", "beta"})
+        self.assertIs(call.result["alphabet"], skills["alphabet"])
+        self.assertIs(call.result["beta"], skills["beta"])
+
+    def test_name_glob_excludes_all_matching_folder_names(self):
+        skills = {
+            "omarchy-a": types.SimpleNamespace(path=Path("/tmp/skills/omarchy-a/SKILL.md")),
+            "omarchy-b": types.SimpleNamespace(path=Path("/tmp/skills/omarchy-b/SKILL.md")),
+            "other": types.SimpleNamespace(path=Path("/tmp/skills/other/SKILL.md")),
+        }
+        call = self.run_hook({"skills": {"exclude": ["omarchy-*"]}}, result=skills)
+        self.assertEqual(set(call.result), {"other"})
+        self.assertIs(call.result["other"], skills["other"])
+
+    def test_unmatched_skills_are_retained(self):
+        call = self.run_hook({"skills": {"exclude": ["missing", "none-*", "  "]}})
+        self.assert_unchanged(call, self.skills)
+
+    def test_changed_configuration_applies_on_next_discovery(self):
+        call = self.run_hook({"skills": {"exclude": "alpha"}})
+        self.assertEqual(set(call.result), {"beta"})
+
+        call = self.run_hook({"skills": {"exclude": []}})
+        self.assert_unchanged(call, self.skills)
+
     def test_plugin_metadata(self):
         import json
 

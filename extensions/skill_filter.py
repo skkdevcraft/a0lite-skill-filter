@@ -21,8 +21,13 @@ def patterns() -> list[str]:
     if not isinstance(section, dict) or "exclude" not in section:
         return list(DEFAULT)
     value = section["exclude"]
-    entries = [value] if isinstance(value, str) else list(value or [])
-    return [str(entry).strip() for entry in entries if str(entry).strip()]
+    if isinstance(value, str):
+        entries = [value]
+    elif isinstance(value, list):
+        entries = [str(entry) for entry in value]
+    else:
+        return list(DEFAULT)
+    return [entry.strip() for entry in entries if entry.strip()]
 
 
 def matches(skill, pattern: str) -> bool:

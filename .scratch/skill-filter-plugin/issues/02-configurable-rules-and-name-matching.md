@@ -4,12 +4,12 @@
 
 **Blocked by:** 01: Installable plugin package with inert default
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] `skills.exclude` accepts either a single string or a list of strings; entries are stripped and blank entries are dropped.
-- [ ] `"exclude": []` keeps all discovered skills, and an absent `exclude` setting behaves as an empty list.
-- [ ] An exact name entry hides the skill with that folder name.
-- [ ] A name glob entry hides all matching skill folder names.
-- [ ] Non-matching skills are retained in the discovery result.
-- [ ] Configuration changes are applied after `/reload`.
-- [ ] Unit tests cover pattern extraction, exact-name matching, name-glob matching, and unmatched skills retained.
+- [x] `skills.exclude` accepts either a single string or a list of strings; entries are stripped and blank entries are dropped.
+- [x] `"exclude": []` keeps all discovered skills, and an absent `exclude` setting behaves as an empty list.
+- [x] An exact name entry hides the skill with that folder name.
+- [x] A name glob entry hides all matching skill folder names.
+- [x] Non-matching skills are retained in the discovery result.
+- [x] Configuration changes are applied after `/reload`.
+- [x] Unit tests cover pattern extraction, exact-name matching, name-glob matching, and unmatched skills retained.
