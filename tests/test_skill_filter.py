@@ -119,6 +119,59 @@ class SkillFilterTests(unittest.TestCase):
         self.assertEqual(set(call.result), {"other"})
         self.assertIs(call.result["other"], skills["other"])
 
+    def test_tilde_path_excludes_skill(self):
+        home_skill = types.SimpleNamespace(path=Path.home() / ".agents/skills/alpha/SKILL.md")
+        other = types.SimpleNamespace(path=Path.home() / ".agents/skills/beta/SKILL.md")
+        skills = {"alpha": home_skill, "beta": other}
+        call = self.run_hook({"skills": {"exclude": ["~/.agents/skills/alpha/"]}}, result=skills)
+        self.assertEqual(set(call.result), {"beta"})
+        self.assertIs(call.result["beta"], other)
+
+    def test_dot_path_excludes_skill_folder(self):
+        rel = types.SimpleNamespace(path=Path(".agents/skills/alpha/SKILL.md"))
+        other = types.SimpleNamespace(path=Path(".agents/skills/beta/SKILL.md"))
+        skills = {"alpha": rel, "beta": other}
+        call = self.run_hook({"skills": {"exclude": ".agents/skills/alpha"}}, result=skills)
+        self.assertEqual(set(call.result), {"beta"})
+        self.assertIs(call.result["beta"], other)
+
+    def test_absolute_path_excludes_skill_folder_and_skill_file(self):
+        alpha = types.SimpleNamespace(path=Path("/tmp/skills/alpha/SKILL.md"))
+        other = types.SimpleNamespace(path=Path("/tmp/skills/beta/SKILL.md"))
+        skills = {"alpha": alpha, "beta": other}
+        for pattern in ("/tmp/skills/alpha", "/tmp/skills/alpha/", "/tmp/skills/alpha/SKILL.md"):
+            with self.subTest(pattern=pattern):
+                call = self.run_hook({"skills": {"exclude": pattern}}, result=skills)
+                self.assertEqual(set(call.result), {"beta"})
+                self.assertIs(call.result["beta"], other)
+
+    def test_folder_prefix_excludes_descendant_skills(self):
+        top = types.SimpleNamespace(path=Path("/tmp/skills/alpha/SKILL.md"))
+        nested = types.SimpleNamespace(path=Path("/tmp/skills/group/beta/SKILL.md"))
+        other = types.SimpleNamespace(path=Path("/tmp/other/alpha/SKILL.md"))
+        skills = {"alpha": top, "beta": nested, "alpha-other": other}
+        call = self.run_hook({"skills": {"exclude": "/tmp/skills"}}, result=skills)
+        self.assertEqual(set(call.result), {"alpha-other"})
+        self.assertIs(call.result["alpha-other"], other)
+
+    def test_path_glob_excludes_matching_paths(self):
+        a = types.SimpleNamespace(path=Path("/tmp/skills/omarchy-a/SKILL.md"))
+        b = types.SimpleNamespace(path=Path("/tmp/skills/omarchy-b/SKILL.md"))
+        other = types.SimpleNamespace(path=Path("/tmp/skills/other/SKILL.md"))
+        skills = {"omarchy-a": a, "omarchy-b": b, "other": other}
+        call = self.run_hook({"skills": {"exclude": "/tmp/skills/omarchy-*"}}, result=skills)
+        self.assertEqual(set(call.result), {"other"})
+        self.assertIs(call.result["other"], other)
+
+        call = self.run_hook({"skills": {"exclude": "*/skills/omarchy-a/SKILL.md"}}, result=skills)
+        self.assertEqual(set(call.result), {"omarchy-b", "other"})
+
+    def test_non_matching_paths_are_retained(self):
+        call = self.run_hook(
+            {"skills": {"exclude": ["/tmp/elsewhere", "~/.agents/skills/none*", ".agents/none"]}}
+        )
+        self.assert_unchanged(call, self.skills)
+
     def test_unmatched_skills_are_retained(self):
         call = self.run_hook({"skills": {"exclude": ["missing", "none-*", "  "]}})
         self.assert_unchanged(call, self.skills)

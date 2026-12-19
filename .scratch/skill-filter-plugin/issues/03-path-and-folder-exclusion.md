@@ -4,10 +4,10 @@
 
 **Blocked by:** 02: Configurable exclusion rules and name matching
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Entries containing `/`, starting with `~`, or starting with `.` are treated as path or path-glob rules.
-- [ ] Paths expand `~`, ignore trailing slashes, and match against the skill's folder path and discovered `SKILL.md` path.
-- [ ] A folder path excludes the skill in that folder and every skill in descendant folders.
-- [ ] Path globs hide matching skill paths while leaving unmatched skills intact.
-- [ ] Unit tests cover path entries with `~`, `.`, and `/`, folder prefix exclusion of descendants, path globs, and non-matching skills retained.
+- [x] Entries containing `/`, starting with `~`, or starting with `.` are treated as path or path-glob rules.
+- [x] Paths expand `~`, ignore trailing slashes, and match against the skill's folder path and discovered `SKILL.md` path.
+- [x] A folder path excludes the skill in that folder and every skill in descendant folders.
+- [x] Path globs hide matching skill paths while leaving unmatched skills intact.
+- [x] Unit tests cover path entries with `~`, `.`, and `/`, folder prefix exclusion of descendants, path globs, and non-matching skills retained.
