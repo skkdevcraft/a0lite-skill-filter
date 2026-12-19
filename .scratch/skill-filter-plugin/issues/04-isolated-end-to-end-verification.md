@@ -4,11 +4,11 @@
 
 **Blocked by:** 01: Installable plugin package with inert default, 02: Configurable exclusion rules and name matching, 03: Path and folder exclusion
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The verification runs an isolated A0 Lite instance with its own state and configuration.
-- [ ] The plugin installs into that instance from the local repository or test source.
-- [ ] With no exclusions configured, all test skills remain available.
-- [ ] After configuring `skills.exclude` and reloading, the configured skills are excluded and unmatched skills remain.
-- [ ] The user's real A0 Lite config and home directory are not used or modified.
-- [ ] The verification is runnable again without manual cleanup outside its isolated area.
+- [x] The verification runs an isolated A0 Lite instance with its own state and configuration.
+- [x] The plugin installs into that instance from the local repository or test source.
+- [x] With no exclusions configured, all test skills remain available.
+- [x] After configuring `skills.exclude` and reloading, the configured skills are excluded and unmatched skills remain.
+- [x] The user's real A0 Lite config and home directory are not used or modified.
+- [x] The verification is runnable again without manual cleanup outside its isolated area.
