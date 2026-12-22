@@ -190,7 +190,7 @@ class SkillFilterTests(unittest.TestCase):
         self.assertEqual(meta["name"], "skkdevcraft/a0lite_skill_filter")
         self.assertTrue(meta["title"])
         self.assertTrue(meta["description"])
-        self.assertEqual(meta["version"], "0.1.0")
+        self.assertEqual(meta["version"], "0.1.1")
         self.assertEqual(meta["a0lite"], ">=0.16")
         self.assertTrue((ROOT / "extensions" / "skill_filter.py").is_file())
 
